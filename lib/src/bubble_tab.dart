@@ -170,12 +170,19 @@ class _OnayliyorumBubbleTabState extends State<OnayliyorumBubbleTab> with Ticker
           'Alttan açılan pencere tasarımı için Onayliyorum.showSurvey kullanın.',
         );
       }
-      if (widget.hideAfterAnswer && await wasAnsweredOnDevice(data.key, data.survey!.id)) return;
+      if (widget.hideAfterAnswer && await wasAnsweredOnDevice(data.key, data.survey!.id)) {
+        debugPrint('Onayliyorum: soru balonu gösterilmiyor; anket bu cihazda cevaplanmış (hideAfterAnswer). '
+            'Yeniden göstermek için Onayliyorum.resetAnswered kullanın.');
+        return;
+      }
       OnayliyorumSession? session;
       final user = widget.user;
       if (user != null) {
         session = await _api.createSession(data.key, user);
-        if (session.alreadyAnswered) return;
+        if (session.alreadyAnswered) {
+          debugPrint('Onayliyorum: soru balonu gösterilmiyor; bu müşteri anketi bu işlem (transaction) için zaten cevaplamış.');
+          return;
+        }
       }
       if (!mounted || loadId != _loadId) return;
       setState(() {
