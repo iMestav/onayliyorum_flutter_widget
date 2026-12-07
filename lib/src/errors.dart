@@ -12,6 +12,10 @@ enum OnayliyorumErrorCode {
   /// Key bir anket widget'ına ait değil.
   notSurvey,
 
+  /// Widget'ın paneldeki tasarımı bu bileşenle gösterilemiyor
+  /// (ör. "Alttan açılan pencere" tasarımlı bir anahtar [OnayliyorumBubbleTab]'a verildi).
+  unsupportedDesign,
+
   /// Kullanıcı ya da işlem bilgisi eksik / geçersiz.
   invalidUser,
 

@@ -1,6 +1,13 @@
 # onayliyorum_flutter_app_widget
 
-Onaylıyorum anket widget'larını Flutter uygulamanızda gösteren SDK. Panelden oluşturduğunuz anket widget'ının anahtarını (`wgt_...`) verirsiniz; SDK anketi uygulamanın içinde açar ve tamamlandığında size haber verir.
+Onaylıyorum anket widget'larını Flutter uygulamanızda gösteren SDK. Panelden oluşturduğunuz anket widget'ının anahtarını (`wgt_...`) verirsiniz; SDK anketi uygulamanın içinde gösterir ve tamamlandığında size haber verir.
+
+İki tasarım vardır; hangisinin kullanılacağı paneldeki widget ayarından gelir:
+
+| Paneldeki tasarım | Uygulamada | Kullanım |
+| --- | --- | --- |
+| Alttan açılan pencere | Anket, istediğiniz anda (ör. sipariş sonrası) alttan açılan pencerede gösterilir. | `Onayliyorum.showSurvey` |
+| Soru balonu | Ekranın kenarında sürekli duran logolu sekme ve soru balonu; anket açılan kartta soru soru cevaplanır. | `OnayliyorumBubbleTab` |
 
 Anket içeriği panelden yönetilir: soruları, başlangıç ve tamamlanma ekranını değiştirdiğinizde uygulamayı güncellemeniz gerekmez.
 
@@ -13,7 +20,7 @@ dependencies:
   onayliyorum_flutter_app_widget:
     git:
       url: https://github.com/iMestav/onayliyorum_flutter_widget.git
-      ref: v0.1.2
+      ref: v0.2.0
 ```
 
 `ref` ile belirli bir sürüme sabitlenirsiniz; yeni sürüme geçmek için etiketi değiştirip `flutter pub get` çalıştırın. Sürüm notları için [CHANGELOG.md](CHANGELOG.md) dosyasına bakın.
@@ -28,7 +35,7 @@ dependencies:
 
 ## Widget anahtarı
 
-Onaylıyorum panelinde **Paylaş ve Tanıt → Mobil Widget'lar** sayfasından bir widget oluşturun ve anketinizi seçin. "Kurulum kodu" penceresinde `wgt_...` anahtarınız kodlara yerleştirilmiş olarak gelir. Aynı sayfada anketin müşterilerin önüne kaç kez geldiğini ve kaç kez cevaplandığını görürsünüz.
+Onaylıyorum panelinde **Paylaş ve Tanıt → Mobil Widget'lar** sayfasından bir widget oluşturun, anketinizi ve tasarımı seçin. Soru balonunda tema, konum, renkler ve metinler de burada ayarlanır. "Kurulum kodu" penceresinde `wgt_...` anahtarınız kodlara yerleştirilmiş olarak gelir. Aynı sayfada anketin müşterilerin önüne kaç kez geldiğini ve kaç kez cevaplandığını görürsünüz.
 
 ## Kullanım
 
@@ -163,6 +170,38 @@ Müşteri eşleştirmesi: önce `externalId`, bulunamazsa telefon numarası ile 
 | `homeDelivery`       | `eve_teslim`         |
 | `transactionChannel` | `transactionchannel` |
 
+### Soru balonu
+
+Panelde widget'ın tasarımı **Soru balonu** seçildiyse anket, ekranın kenarında duran logolu bir sekme ve yanındaki
+soru balonuyla gösterilir. Dokununca anket telefonda ekranın altında, tablette sekmenin yanında açılan bir kartta
+soru soru cevaplanır; gönderilince teşekkür gösterilir, kart kapanır ve sekme ekranda kalır. Müşteri istediği zaman
+yeniden yazabilir; her gönderim ayrı bir cevap olarak kaydedilir.
+
+Balonun görüneceği ekranı `OnayliyorumBubbleTab` ile sarın:
+
+```dart
+OnayliyorumBubbleTab(
+  widgetKey: 'wgt_abcDEF1234',
+  user: OnayliyorumUser(externalId: 'MUSTERI_ID', name: 'Müşteri Adı'), // isteğe bağlı
+  onCompleted: () {},
+  child: Scaffold(
+    // ekranınızın içeriği
+  ),
+)
+```
+
+- Tema, konum (sağ / sol kenar), sekme ve logo renkleri, balon yazısı, balonun gecikmesi, açıklama ve metin kutusu ipucu
+  panelden gelir; değiştirmek için uygulamayı güncellemeniz gerekmez.
+- Sekme, balon ve kart her zaman ekranın içinde kalır: çentik / sistem çubukları, klavye, küçük ekranlar ve yatay mod
+  hesaba katılır. Kartın içi kayar, düğmeler altta görünür kalır. Android geri tuşu açık kartı kapatır.
+- `enabled: false` sekmeyi geçici olarak gizler (ör. ödeme adımında).
+- `hideAfterAnswer: true` ile anket gönderildikten sonra widget kapanır ve o cihazda bir daha gösterilmez (web'deki soru
+  balonu gibi). Test sırasında bu kaydı silmek için: `Onayliyorum.resetAnswered('wgt_...')`.
+- Desteklenen soru türleri: açık uçlu, puan, NPS, CSAT, CES, evet / hayır, tek ve çoklu seçim. Koşullu sorular ve soru
+  grupları anket sayfasındaki gibi çalışır.
+- Widget'ın tasarımı "Alttan açılan pencere" ise sekme gösterilmez ve `onError` `unsupportedDesign` ile çağrılır; bu
+  tasarım için `Onayliyorum.showSurvey` kullanın.
+
 ### Ön yükleme
 
 Anketin daha hızlı açılması için widget verisini önceden çekebilirsiniz (örneğin uygulama açılışında):
@@ -173,7 +212,7 @@ Onayliyorum.preload('wgt_abcDEF1234');
 
 ## Hatalar
 
-Yükleme başarısız olursa görünümde bir mesaj ve "Tekrar dene" butonu gösterilir; ayrıca `onError` bir `OnayliyorumException` ile çağrılır.
+Yükleme başarısız olursa `onError` bir `OnayliyorumException` ile çağrılır. Pencere ve sayfa içi görünümde ayrıca bir mesaj ve "Tekrar dene" butonu gösterilir; soru balonunda ise sekme hiç gösterilmez (ekran olduğu gibi çalışmaya devam eder). Soru balonunda gönderim hatası kartın içinde gösterilir ve müşteri tekrar deneyebilir.
 
 | `code`        | Anlamı                                             |
 | --------------- | --------------------------------------------------- |
@@ -181,6 +220,7 @@ Yükleme başarısız olursa görünümde bir mesaj ve "Tekrar dene" butonu gös
 | `notFound`    | Widget yok ya da panelden kapatılmış.            |
 | `notAllowed`  | Widget'ta alan adı kısıtı var.                  |
 | `notSurvey`   | Anahtar bir anket widget'ına ait değil.           |
+| `unsupportedDesign` | Widget'ın tasarımı bu bileşenle gösterilemiyor (ör. `OnayliyorumBubbleTab`'a "Alttan açılan pencere" tasarımlı anahtar). |
 | `invalidUser` | Kullanıcı ya da işlem bilgisi eksik / geçersiz. |
 | `rateLimited` | Kısa sürede çok fazla istek gönderildi.         |
 | `network`     | İnternet yok ya da sunucuya ulaşılamadı.        |
@@ -190,6 +230,18 @@ Yükleme başarısız olursa görünümde bir mesaj ve "Tekrar dene" butonu gös
 
 - `user` verilmeyen cevaplar anonim kaydedilir. Cevaplar panelde "Mobil widget" kaynağıyla görünür ve bu kaynağa göre filtrelenebilir.
 - `user` ile açılan her anket panelde bir gönderim olarak sayılır. `transaction` ile açılan işlemler için ayrıca SMS ya da e-posta gönderilmez; aynı işlem için SMS ya da e-posta üzerinden verilmiş cevap da "daha önce cevaplanmış" sayılır.
-- Anonim cevaplarda aynı IP adresinden saatte en fazla 10 cevap kabul edilir. `user` ile gönderilen cevaplar bu sınıra tabi değildir.
+- Anonim cevaplarda aynı IP adresinden saatte en fazla 10 cevap kabul edilir (soru balonu dahil; sınır aşılırsa kartta "Çok fazla cevap gönderildi" mesajı görünür). `user` ile gönderilen cevaplar bu sınıra tabi değildir.
 - Anketteki dış bağlantılar (KVKK, kampanya görseli vb.) cihazın tarayıcısında açılır.
 - Panelde widget'ı kapatır ya da anketi değiştirirseniz, uygulamaya en geç 1 dakika içinde yansır.
+
+## Geliştirme
+
+Örnek uygulama (`example/`) yerel bir backend'e bağlanabilir:
+
+```bash
+cd example
+# iOS simülatörü
+flutter run -d "iPhone 15" --dart-define=ONAYLIYORUM_API=http://localhost:5002 --dart-define=ONAYLIYORUM_KEY=wgt_XXXXXXXXXX
+# Android emülatörü (emülatörden bilgisayara 10.0.2.2 ile ulaşılır)
+flutter run -d emulator-5554 --dart-define=ONAYLIYORUM_API=http://10.0.2.2:5002 --dart-define=ONAYLIYORUM_KEY=wgt_XXXXXXXXXX
+```

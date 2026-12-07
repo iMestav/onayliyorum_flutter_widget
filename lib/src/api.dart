@@ -142,6 +142,44 @@ class OnayliyorumApi {
     return session;
   }
 
+  /// Soru balonu kartındaki cevapları gönderir (web widget'ı ile aynı endpoint).
+  /// [referenceNumber] kullanıcı oturumunun referansıdır; anonim cevapta boş bırakılır.
+  Future<void> submitAnswers(
+    String key, {
+    required int surveyId,
+    required List<Map<String, Object?>> answers,
+    String? referenceNumber,
+  }) async {
+    final trimmed = key.trim();
+    if (!_keyPattern.hasMatch(trimmed)) {
+      throw const OnayliyorumException(OnayliyorumErrorCode.invalidKey, 'Geçersiz widget anahtarı.');
+    }
+    final http.Response response;
+    try {
+      response = await _client
+          .post(
+            Uri.parse('$_baseUrl/api/public/widgets/$trimmed/answers'),
+            headers: const {'Accept': 'application/json', 'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'surveyId': surveyId,
+              'widgetKey': trimmed,
+              'referanceNumber': referenceNumber ?? '',
+              'answers': answers,
+            }),
+          )
+          .timeout(_timeout);
+    } catch (_) {
+      throw const OnayliyorumException(OnayliyorumErrorCode.network, 'Cevabınız gönderilemedi. İnternet bağlantınızı kontrol edin.');
+    }
+    // Sunucu mesajları kullanıcıya gösterilmez (İngilizce / teknik olabilir).
+    if (response.statusCode == 429) {
+      throw const OnayliyorumException(OnayliyorumErrorCode.rateLimited, 'Çok fazla cevap gönderildi. Lütfen daha sonra tekrar deneyin.');
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw OnayliyorumException(OnayliyorumErrorCode.server, 'Cevabınız gönderilemedi. Lütfen tekrar deneyin. (HTTP ${response.statusCode})');
+    }
+  }
+
   /// Anket gönderildikten sonra çağrılır; aynı kullanıcı için bir sonraki oturum sunucudan sorulur.
   void clearSessions() => _sessions.clear();
 

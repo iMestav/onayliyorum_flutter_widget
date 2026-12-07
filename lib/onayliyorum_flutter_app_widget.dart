@@ -2,6 +2,7 @@
 library onayliyorum_flutter_app_widget;
 
 export 'src/api.dart';
+export 'src/bubble_tab.dart';
 export 'src/bridge.dart' show surveyChannelName;
 export 'src/config.dart';
 export 'src/errors.dart';

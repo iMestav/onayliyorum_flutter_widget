@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'answered_store.dart';
 import 'api.dart';
 import 'errors.dart';
 import 'survey_view.dart';
@@ -31,6 +32,10 @@ class Onayliyorum {
       // Anket açılırken yeniden denenir ve hata orada gösterilir.
     }
   }
+
+  /// Soru balonunun bu cihazdaki "cevaplandı" kaydını siler; balon bir sonraki açılışta yeniden gösterilir.
+  /// [widgetKey] verilmezse tüm widget'ların kaydı silinir. Geliştirme ve test içindir.
+  static Future<void> resetAnswered([String? widgetKey]) => clearAnsweredOnDevice(widgetKey);
 
   /// Anketi alttan açılan bir pencerede gösterir.
   ///
