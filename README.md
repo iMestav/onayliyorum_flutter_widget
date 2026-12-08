@@ -182,7 +182,13 @@ Balonun görüneceği ekranı `OnayliyorumBubbleTab` ile sarın:
 ```dart
 OnayliyorumBubbleTab(
   widgetKey: 'wgt_abcDEF1234',
-  user: OnayliyorumUser(externalId: 'MUSTERI_ID', name: 'Müşteri Adı'), // isteğe bağlı
+  // İsteğe bağlı: cevap müşteriye bağlanır. Alanlar "Müşteri bilgisi" bölümündekiyle aynıdır.
+  user: OnayliyorumUser(
+    externalId: 'MUSTERI_ID',
+    name: 'Müşteri Adı',
+    phoneNumber: '905xxxxxxxxx', // isteğe bağlı
+    email: 'musteri@example.com', // isteğe bağlı
+  ),
   onCompleted: () {},
   child: Scaffold(
     // ekranınızın içeriği
@@ -194,6 +200,8 @@ OnayliyorumBubbleTab(
   panelden gelir; değiştirmek için uygulamayı güncellemeniz gerekmez.
 - Sekme, balon ve kart her zaman ekranın içinde kalır: çentik / sistem çubukları, klavye, küçük ekranlar ve yatay mod
   hesaba katılır. Kartın içi kayar, düğmeler altta görünür kalır. Android geri tuşu açık kartı kapatır.
+- Soru balonunda `transaction` vermeyin: işlem verilirse müşteri o işlem için yalnızca bir kez cevap verebilir ve
+  cevapladıktan sonra sekme gösterilmez. İşleme bağlı (ör. sipariş sonrası) anket için `Onayliyorum.showSurvey` kullanın.
 - `enabled: false` sekmeyi geçici olarak gizler (ör. ödeme adımında).
 - `hideAfterAnswer: true` ile anket gönderildikten sonra widget kapanır ve o cihazda bir daha gösterilmez (web'deki soru
   balonu gibi). Test sırasında bu kaydı silmek için: `Onayliyorum.resetAnswered('wgt_...')`.
