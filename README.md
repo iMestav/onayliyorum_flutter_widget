@@ -4,10 +4,10 @@ Onaylıyorum anket widget'larını Flutter uygulamanızda gösteren SDK. Panelde
 
 İki tasarım vardır; hangisinin kullanılacağı paneldeki widget ayarından gelir:
 
-| Paneldeki tasarım | Uygulamada | Kullanım |
-| --- | --- | --- |
-| Alttan açılan pencere | Anket, istediğiniz anda (ör. sipariş sonrası) alttan açılan pencerede gösterilir. | `Onayliyorum.showSurvey` |
-| Soru balonu | Ekranın kenarında sürekli duran logolu sekme ve soru balonu; anket açılan kartta soru soru cevaplanır. | `OnayliyorumBubbleTab` |
+| Paneldeki tasarım      | Uygulamada                                                                                                   | Kullanım                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| Alttan açılan pencere | Anket, istediğiniz anda (ör. sipariş sonrası) alttan açılan pencerede gösterilir.                     | `Onayliyorum.showSurvey` |
+| Soru balonu             | Ekranın kenarında sürekli duran logolu sekme ve soru balonu; anket açılan kartta soru soru cevaplanır. | `OnayliyorumBubbleTab`   |
 
 Anket içeriği panelden yönetilir: soruları, başlangıç ve tamamlanma ekranını değiştirdiğinizde uygulamayı güncellemeniz gerekmez.
 
@@ -182,12 +182,11 @@ Balonun görüneceği ekranı `OnayliyorumBubbleTab` ile sarın:
 ```dart
 OnayliyorumBubbleTab(
   widgetKey: 'wgt_abcDEF1234',
-  // İsteğe bağlı: cevap müşteriye bağlanır. Alanlar "Müşteri bilgisi" bölümündekiyle aynıdır.
   user: OnayliyorumUser(
     externalId: 'MUSTERI_ID',
     name: 'Müşteri Adı',
-    phoneNumber: '905xxxxxxxxx', // isteğe bağlı
-    email: 'musteri@example.com', // isteğe bağlı
+    phoneNumber: '905xxxxxxxxx',
+    email: 'musteri@example.com',
   ),
   onCompleted: () {},
   child: Scaffold(
@@ -222,17 +221,17 @@ Onayliyorum.preload('wgt_abcDEF1234');
 
 Yükleme başarısız olursa `onError` bir `OnayliyorumException` ile çağrılır. Pencere ve sayfa içi görünümde ayrıca bir mesaj ve "Tekrar dene" butonu gösterilir; soru balonunda ise sekme hiç gösterilmez (ekran olduğu gibi çalışmaya devam eder). Soru balonunda gönderim hatası kartın içinde gösterilir ve müşteri tekrar deneyebilir.
 
-| `code`        | Anlamı                                             |
-| --------------- | --------------------------------------------------- |
-| `invalidKey`  | Anahtar`wgt_` + 10 karakter biçiminde değil.    |
-| `notFound`    | Widget yok ya da panelden kapatılmış.            |
-| `notAllowed`  | Widget'ta alan adı kısıtı var.                  |
-| `notSurvey`   | Anahtar bir anket widget'ına ait değil.           |
+| `code`              | Anlamı                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `invalidKey`        | Anahtar`wgt_` + 10 karakter biçiminde değil.                                                                                     |
+| `notFound`          | Widget yok ya da panelden kapatılmış.                                                                                             |
+| `notAllowed`        | Widget'ta alan adı kısıtı var.                                                                                                   |
+| `notSurvey`         | Anahtar bir anket widget'ına ait değil.                                                                                            |
 | `unsupportedDesign` | Widget'ın tasarımı bu bileşenle gösterilemiyor (ör. `OnayliyorumBubbleTab`'a "Alttan açılan pencere" tasarımlı anahtar). |
-| `invalidUser` | Kullanıcı ya da işlem bilgisi eksik / geçersiz. |
-| `rateLimited` | Kısa sürede çok fazla istek gönderildi.         |
-| `network`     | İnternet yok ya da sunucuya ulaşılamadı.        |
-| `server`      | Sunucu beklenmeyen bir yanıt döndü.              |
+| `invalidUser`       | Kullanıcı ya da işlem bilgisi eksik / geçersiz.                                                                                  |
+| `rateLimited`       | Kısa sürede çok fazla istek gönderildi.                                                                                          |
+| `network`           | İnternet yok ya da sunucuya ulaşılamadı.                                                                                         |
+| `server`            | Sunucu beklenmeyen bir yanıt döndü.                                                                                               |
 
 ## Bilinmesi gerekenler
 
